@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush-1:#fff0f5;
+    --blush-2:#ffd9e6;
+    --blush-3:#ffc2d9;
+    --rose:#e8558f;
+    --rose-deep:#c23b72;
+    --rose-darker:#8f2a56;
+    --gold:#f3c669;
+    --gold-deep:#e3a53f;
+    --cream:#fffaf7;
+    --plum:#7a2e4d;
+    --plum-soft:#a45577;
+    --lilac:#caa6de;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    min-height:100%;
+    background:linear-gradient(160deg,var(--blush-1) 0%, var(--blush-2) 55%, var(--blush-3) 100%);
+    font-family:'Quicksand', sans-serif;
+    overflow-x:hidden;
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><circle cx='13' cy='13' r='8' fill='%23e8558f' stroke='%23ffffff' stroke-width='2'/></svg>") 13 13, auto;
+  }
+
+  a, button, .clickable{
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'><circle cx='15' cy='15' r='10' fill='%23c23b72' stroke='%23ffffff' stroke-width='2'/></svg>") 15 15, pointer;
+  }
+
+  .scene{
+    position:relative;
+    min-height:100vh;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:60px 20px 120px;
+    overflow:hidden;
+  }
+
+  /* ---------- confetti ---------- */
+  .confetti-layer{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:2;
+  }
+  .confetti{
+    position:absolute;
+    top:-40px;
+    width:10px;
+    height:14px;
+    opacity:0.85;
+    animation:fall linear infinite;
+    border-radius:2px;
+  }
+  @keyframes fall{
+    0%{ transform:translateY(0) rotate(0deg); opacity:0.9; }
+    100%{ transform:translateY(110vh) rotate(400deg); opacity:0.6; }
+  }
+
+  /* ---------- balloons ---------- */
+  .balloon{
+    position:fixed;
+    bottom:-140px;
+    z-index:1;
+    animation:rise linear infinite;
+    pointer-events:none;
+  }
+  .balloon svg{ display:block; filter:drop-shadow(0 6px 10px rgba(200,80,130,0.18)); }
+  @keyframes rise{
+    0%{ transform:translateY(0) translateX(0) rotate(-4deg); }
+    50%{ transform:translateY(-55vh) translateX(18px) rotate(4deg); }
+    100%{ transform:translateY(-115vh) translateX(-10px) rotate(-4deg); }
+  }
+
+  /* ---------- sparkle decorations ---------- */
+  .sparkle{
+    position:absolute;
+    color:var(--gold);
+    z-index:3;
+    animation:twinkle 2.4s ease-in-out infinite;
+    pointer-events:none;
+    user-select:none;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:0.35; transform:scale(0.8) rotate(0deg); }
+    50%{ opacity:1; transform:scale(1.15) rotate(20deg); }
+  }
+
+  /* ---------- title above card ---------- */
+  .heading-wrap{
+    position:absolute;
+    top:34px;
+    left:0;
+    right:0;
+    text-align:center;
+    z-index:5;
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:'Quicksand', sans-serif;
+    font-weight:600;
+    letter-spacing:0.35em;
+    font-size:12px;
+    color:var(--rose-deep);
+    text-transform:uppercase;
+    opacity:0.75;
+  }
+
+  /* ---------- card ---------- */
+  .stage{
+    position:relative;
+    z-index:6;
+    perspective:2200px;
+    width:100%;
+    max-width:640px;
+    margin-top:40px;
+  }
+  .stage.wide{ max-width:960px; }
+
+  .card-inner{
+    position:relative;
+    width:100%;
+    min-height:520px;
+    transform-style:preserve-3d;
+    transition:transform 1.1s cubic-bezier(.68,-0.2,.27,1.25);
+  }
+  .card-inner.flipped{
+    transform:rotateY(180deg);
+  }
+
+  .card-face{
+    position:absolute;
+    inset:0;
+    -webkit-backface-visibility:hidden;
+    backface-visibility:hidden;
+    border-radius:26px;
+    background:var(--cream);
+    border:3px solid var(--rose);
+    box-shadow:0 24px 60px rgba(196,70,120,0.28), inset 0 0 0 6px #fff;
+    overflow:hidden;
+  }
+
+  .card-front{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:50px 34px;
+  }
+
+  .card-back{
+    transform:rotateY(180deg);
+    padding:44px 40px 34px;
+    display:flex;
+    flex-direction:column;
+    height:560px;
+  }
+
+  .frame-corner{
+    position:absolute;
+    width:46px;
+    height:46px;
+    border:none;
+    opacity:0.9;
+  }
+  .frame-corner.tl{ top:14px; left:14px; }
+  .frame-corner.tr{ top:14px; right:14px; transform:scaleX(-1); }
+  .frame-corner.bl{ bottom:14px; left:14px; transform:scaleY(-1); }
+  .frame-corner.br{ bottom:14px; right:14px; transform:scale(-1,-1); }
+
+  .ribbon{
+    width:64px;
+    height:64px;
+    margin-bottom:6px;
+  }
+
+  .script-line{
+    font-family:'Great Vibes', cursive;
+    font-size:clamp(38px,7vw,58px);
+    color:var(--rose-deep);
+    line-height:1;
+    margin:6px 0 2px;
+  }
+
+  .name-line{
+    font-family:'Fredoka', sans-serif;
+    font-weight:700;
+    font-size:clamp(26px,5.4vw,42px);
+    letter-spacing:0.03em;
+    color:var(--plum);
+    margin:4px 0 18px;
+    text-shadow:0 2px 0 #fff;
+  }
+
+  .front-sub{
+    font-family:'Quicksand', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--rose);
+    opacity:0.8;
+    margin-top:10px;
+  }
+
+  .divider-hearts{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:14px 0;
+    color:var(--rose);
+    opacity:0.6;
+  }
+  .divider-hearts .line{
+    width:56px;
+    height:1px;
+    background:var(--rose);
+    opacity:0.5;
+  }
+
+  /* ---------- bunny guide ---------- */
+  .bunny-wrap{
+    position:absolute;
+    right:-14px;
+    bottom:-56px;
+    z-index:9;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    animation:bunny-bounce 1.4s ease-in-out infinite;
+    transition:opacity 0.5s ease, transform 0.6s ease;
+  }
+  @keyframes bunny-bounce{
+    0%,100%{ transform:translateY(0) rotate(-3deg); }
+    50%{ transform:translateY(-16px) rotate(3deg); }
+  }
+  .bunny-wrap.hidden{
+    opacity:0;
+    transform:translateY(40px) scale(0.7);
+    pointer-events:none;
+  }
+  .speech-bubble{
+    background:#fff;
+    border:2px solid var(--rose);
+    color:var(--rose-deep);
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    padding:7px 14px;
+    border-radius:16px;
+    margin-bottom:6px;
+    white-space:nowrap;
+    box-shadow:0 6px 14px rgba(196,70,120,0.2);
+    animation:pop-in 0.6s ease 0.8s both, wiggle 2.6s ease-in-out 1.4s infinite;
+  }
+  @keyframes pop-in{
+    0%{ opacity:0; transform:translateY(10px) scale(0.8); }
+    100%{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  @keyframes wiggle{
+    0%,85%,100%{ transform:rotate(0deg); }
+    90%{ transform:rotate(-3deg); }
+    95%{ transform:rotate(3deg); }
+  }
+
+  .poem-title{
+    font-family:'Great Vibes', cursive;
+    font-size:clamp(30px,4.4vw,40px);
+    color:var(--rose-deep);
+    text-align:center;
+    margin:0 0 6px;
+  }
+  .poem-sub{
+    text-align:center;
+    font-family:'Quicksand', sans-serif;
+    font-size:12px;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--rose);
+    opacity:0.7;
+    margin-bottom:18px;
+  }
+
+  .poem-columns{
+    font-family:'Quicksand', sans-serif;
+    font-size:15.5px;
+    line-height:1.85;
+    color:var(--plum);
+    font-weight:500;
+    flex:1;
+    overflow-y:auto;
+    padding:4px 18px 4px 2px;
+    scrollbar-width:thin;
+    scrollbar-color:var(--rose) var(--blush-2);
+  }
+  .poem-columns::-webkit-scrollbar{
+    width:8px;
+  }
+  .poem-columns::-webkit-scrollbar-track{
+    background:var(--blush-2);
+    border-radius:8px;
+  }
+  .poem-columns::-webkit-scrollbar-thumb{
+    background:var(--rose);
+    border-radius:8px;
+  }
+  .poem-columns p{
+    margin:0 0 20px;
+  }
+  .scroll-hint{
+    text-align:center;
+    font-family:'Quicksand', sans-serif;
+    font-size:11px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--rose);
+    opacity:0.65;
+    margin-top:2px;
+    margin-bottom:14px;
+  }
+
+  .poem-signature{
+    text-align:right;
+    font-family:'Great Vibes', cursive;
+    font-size:26px;
+    color:var(--rose-deep);
+    margin-top:14px;
+  }
+
+  .col-divider{
+    position:relative;
+  }
+  .col-divider::after{
+    content:'';
+    position:absolute;
+    left:50%;
+    top:0;
+    bottom:0;
+    width:1px;
+    background:linear-gradient(to bottom, transparent, var(--blush-3) 15%, var(--blush-3) 85%, transparent);
+  }
+
+  .heart-loose{
+    position:absolute;
+    color:var(--rose);
+    opacity:0;
+    z-index:20;
+    pointer-events:none;
+    animation:heart-float 1.6s ease-out forwards;
+  }
+  @keyframes heart-float{
+    0%{ opacity:0.9; transform:translateY(0) scale(0.6); }
+    20%{ opacity:1; transform:translateY(-20px) scale(1); }
+    100%{ opacity:0; transform:translateY(-160px) scale(1.1); }
+  }
+
+  @media (max-width:680px){
+    .stage, .stage.wide{ max-width:94vw; }
+    .card-back{ padding:34px 22px 30px; }
+    .poem-columns{ column-count:1; font-size:15px; }
+    .col-divider::after{ display:none; }
+    .bunny-wrap{ right:0; bottom:-64px; transform-origin:bottom right; }
+    .bunny-wrap svg{ width:78px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confetti-layer" id="confettiLayer"></div>
+<div id="balloonLayer"></div>
+
+<div class="scene">
+
+  <div class="heading-wrap">
+    <div class="eyebrow">a little something, made with love</div>
+  </div>
+
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="star" viewBox="0 0 24 24"><path d="M12 1l2.9 7.1L22 9l-5.5 4.9L18 22l-6-3.6L6 22l1.5-8.1L2 9l7.1-0.9L12 1z"/></symbol>
+  </svg>
+
+  <div class="stage" id="stage">
+    <div class="card-inner" id="cardInner">
+
+      <div class="card-face card-front clickable" id="cardFront">
+        <svg class="frame-corner tl" viewBox="0 0 46 46" fill="none"><path d="M4 44V16C4 9 9 4 16 4H44" stroke="#f3c669" stroke-width="3" stroke-linecap="round"/><circle cx="4" cy="44" r="3" fill="#e8558f"/></svg>
+        <svg class="frame-corner tr" viewBox="0 0 46 46" fill="none"><path d="M4 44V16C4 9 9 4 16 4H44" stroke="#f3c669" stroke-width="3" stroke-linecap="round"/><circle cx="4" cy="44" r="3" fill="#e8558f"/></svg>
+        <svg class="frame-corner bl" viewBox="0 0 46 46" fill="none"><path d="M4 44V16C4 9 9 4 16 4H44" stroke="#f3c669" stroke-width="3" stroke-linecap="round"/><circle cx="4" cy="44" r="3" fill="#e8558f"/></svg>
+        <svg class="frame-corner br" viewBox="0 0 46 46" fill="none"><path d="M4 44V16C4 9 9 4 16 4H44" stroke="#f3c669" stroke-width="3" stroke-linecap="round"/><circle cx="4" cy="44" r="3" fill="#e8558f"/></svg>
+
+        <svg class="ribbon" viewBox="0 0 64 64" fill="none">
+          <path d="M32 30 C 20 10, 4 14, 10 26 C 14 34, 26 32, 32 30 Z" fill="#ed93b1" stroke="#c23b72" stroke-width="2"/>
+          <path d="M32 30 C 44 10, 60 14, 54 26 C 50 34, 38 32, 32 30 Z" fill="#f4c0d1" stroke="#c23b72" stroke-width="2"/>
+          <circle cx="32" cy="30" r="7" fill="#f3c669" stroke="#c23b72" stroke-width="2"/>
+        </svg>
+
+        <div class="script-line">Happy Birthday</div>
+        <div class="name-line">SAAI PREETHA</div>
+
+        <div class="divider-hearts">
+          <span class="line"></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#e8558f"><path d="M12 21s-7-4.4-10-9C.3 8.5 2 4 6 4c2.2 0 3.7 1.3 4 3 0.3-1.7 1.8-3 4-3 4 0 5.7 4.5 4 8-3 4.6-10 9-10 9z"/></svg>
+          <span class="line"></span>
+        </div>
+
+        <div class="front-sub" id="tapHint">tap the card to open it</div>
+      </div>
+
+      <div class="card-face card-back clickable" id="cardBack">
+        <div class="poem-title">For the Soul Who Loves So Deep</div>
+        <div class="poem-sub">for Saai Preetha</div>
+        <div class="scroll-hint">scroll to read the full poem</div>
+
+        <div class="poem-columns" id="poemScroll">
+          <p>Your smile arrives before you do,<br>
+          lighting rooms in gentle hue,<br>
+          and eyes that twinkle, soft and true,<br>
+          hold galaxies I'm drawn into.</p>
+
+          <p>That "hmmm" you hum when calls begin,<br>
+          soothes every storm I carry within,<br>
+          a heart so full it melts for all,<br>
+          catching others when they fall.</p>
+
+          <p>Selfless in a world so loud,<br>
+          you shrink yourself, unseen, unproud,<br>
+          giving pieces of your days<br>
+          to ease someone else's maze.</p>
+
+          <p>You've given up so much, unspoken,<br>
+          just to keep another unbroken,<br>
+          always careful, always kind,<br>
+          scared to leave a hurt behind.</p>
+
+          <p>Humble soul with no desire<br>
+          to be praised or held up higher &mdash;<br>
+          innocent, blessed, sweet within,<br>
+          be brave now, let your light begin.</p>
+
+          <p>Don't ever dim this soul you wear,<br>
+          this rare, this precious gift you bear.</p>
+
+          <p>I'm blessed to be the one you chose,<br>
+          to love, be loved, as our friendship grows,<br>
+          to care for you as you've cared for me,<br>
+          through every storm, through every sea.</p>
+
+          <p>Stay happy, always, come what may,<br>
+          you eased my darkest, hardest days,<br>
+          forgave my teasing, bore my noise,<br>
+          with laughter louder than the ache it caused.</p>
+
+          <p>And if I've hurt you, unaware,<br>
+          some careless day, some thoughtless prayer,<br>
+          forgive me gently, hold my hand,<br>
+          you've always been the one to understand.</p>
+
+          <p>If God is listening, up above<br>
+          may He return to you, in multifold love,<br>
+          the care, the warmth, the light you've shown,<br>
+          and bless your life, abundantly, your own.</p>
+        </div>
+
+        <div class="poem-signature">&mdash; Your Friend</div>
+      </div>
+
+    </div>
+
+    <div class="bunny-wrap" id="bunnyWrap">
+      <div class="speech-bubble" id="bubble">click the card!</div>
+      <svg width="96" height="96" viewBox="0 0 100 100">
+        <ellipse cx="50" cy="70" rx="26" ry="20" fill="#fff" stroke="#e8558f" stroke-width="2.5"/>
+        <ellipse cx="34" cy="76" rx="9" ry="6" fill="#fff" stroke="#e8558f" stroke-width="2.5" transform="rotate(-20 34 76)"/>
+        <circle cx="50" cy="46" r="20" fill="#fff" stroke="#e8558f" stroke-width="2.5"/>
+        <path d="M40 30 C 36 10, 30 6, 32 24" fill="#fff" stroke="#e8558f" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M40 30 C 37 14, 33 11, 34 24" fill="#f4c0d1"/>
+        <path d="M60 30 C 64 10, 70 6, 68 24" fill="#fff" stroke="#e8558f" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M60 30 C 63 14, 67 11, 66 24" fill="#f4c0d1"/>
+        <circle cx="43" cy="46" r="2.6" fill="#7a2e4d"/>
+        <circle cx="57" cy="46" r="2.6" fill="#7a2e4d"/>
+        <circle cx="36" cy="50" r="3.5" fill="#f4c0d1" opacity="0.8"/>
+        <circle cx="64" cy="50" r="3.5" fill="#f4c0d1" opacity="0.8"/>
+        <path d="M46 53 Q50 57 54 53" stroke="#c23b72" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M62 66 C 74 62, 80 68, 76 74 C 72 79, 64 76, 62 70 Z" fill="#fff" stroke="#e8558f" stroke-width="2.5"/>
+      </svg>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  const confettiColors = ['#e8558f','#f3c669','#caa6de','#ed93b1','#ffffff','#f4c0d1'];
+  const confettiLayer = document.getElementById('confettiLayer');
+  for(let i=0;i<46;i++){
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.background = confettiColors[Math.floor(Math.random()*confettiColors.length)];
+    el.style.animationDuration = (6 + Math.random()*7) + 's';
+    el.style.animationDelay = (Math.random()*8) + 's';
+    el.style.width = (6 + Math.random()*6) + 'px';
+    el.style.height = (8 + Math.random()*8) + 'px';
+    if(Math.random() > 0.5){ el.style.borderRadius = '50%'; }
+    confettiLayer.appendChild(el);
+  }
+
+  const balloonLayer = document.getElementById('balloonLayer');
+  const balloonColors = [
+    {body:'#ed93b1', string:'#c23b72'},
+    {body:'#f4c0d1', string:'#e8558f'},
+    {body:'#caa6de', string:'#a45577'},
+    {body:'#f3c669', string:'#e3a53f'}
+  ];
+  const balloonPositions = [4, 16, 82, 92, 27, 70];
+  balloonPositions.forEach((leftPct, i)=>{
+    const c = balloonColors[i % balloonColors.length];
+    const wrap = document.createElement('div');
+    wrap.className = 'balloon';
+    wrap.style.left = leftPct + 'vw';
+    wrap.style.animationDuration = (14 + Math.random()*8) + 's';
+    wrap.style.animationDelay = (Math.random()*10) + 's';
+    wrap.innerHTML = `<svg width="46" height="90" viewBox="0 0 46 90">
+      <ellipse cx="23" cy="30" rx="21" ry="26" fill="${c.body}" stroke="${c.string}" stroke-width="2"/>
+      <path d="M23 56 L20 60 L26 63 L21 67" stroke="${c.string}" stroke-width="1.5" fill="none"/>
+      <line x1="23" y1="56" x2="23" y2="86" stroke="${c.string}" stroke-width="1.5"/>
+      <ellipse cx="17" cy="20" rx="5" ry="8" fill="rgba(255,255,255,0.5)"/>
+    </svg>`;
+    balloonLayer.appendChild(wrap);
+  });
+
+  const scene = document.querySelector('.scene');
+  const starPositions = [
+    {top:'8%', left:'8%', size:20, delay:0},
+    {top:'14%', right:'10%', size:16, delay:0.5},
+    {top:'70%', left:'5%', size:18, delay:1},
+    {top:'78%', right:'7%', size:22, delay:0.3},
+    {top:'4%', left:'46%', size:14, delay:0.8}
+  ];
+  starPositions.forEach(s=>{
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('width', s.size);
+    svg.setAttribute('height', s.size);
+    svg.classList.add('sparkle');
+    svg.style.top = s.top;
+    if(s.left) svg.style.left = s.left;
+    if(s.right) svg.style.right = s.right;
+    svg.style.animationDelay = s.delay + 's';
+    svg.innerHTML = '<use href="#star" fill="#f3c669"/>';
+    scene.appendChild(svg);
+  });
+
+  const cardInner = document.getElementById('cardInner');
+  const cardFront = document.getElementById('cardFront');
+  const cardBack = document.getElementById('cardBack');
+  const bunnyWrap = document.getElementById('bunnyWrap');
+  const stage = document.getElementById('stage');
+  const poemScroll = document.getElementById('poemScroll');
+  let flipped = false;
+
+  function spawnHearts(x, y){
+    for(let i=0;i<10;i++){
+      const h = document.createElement('div');
+      h.className = 'heart-loose';
+      h.style.left = (x + (Math.random()*80-40)) + 'px';
+      h.style.top = (y + (Math.random()*20-10)) + 'px';
+      h.style.animationDelay = (Math.random()*0.3) + 's';
+      h.innerHTML = '<svg width="'+(12+Math.random()*10)+'" height="'+(12+Math.random()*10)+'" viewBox="0 0 24 24" fill="#e8558f"><path d="M12 21s-7-4.4-10-9C.3 8.5 2 4 6 4c2.2 0 3.7 1.3 4 3 0.3-1.7 1.8-3 4-3 4 0 5.7 4.5 4 8-3 4.6-10 9-10 9z"/></svg>';
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(), 1700);
+    }
+  }
+
+  function openCard(){
+    if(flipped) return;
+    flipped = true;
+    cardInner.classList.add('flipped');
+    bunnyWrap.classList.add('hidden');
+    stage.classList.add('wide');
+    const rect = cardFront.getBoundingClientRect();
+    spawnHearts(rect.left + rect.width/2, rect.top + rect.height/2);
+  }
+
+  function closeCard(){
+    if(!flipped) return;
+    flipped = false;
+    cardInner.classList.remove('flipped');
+    stage.classList.remove('wide');
+    if(poemScroll) poemScroll.scrollTop = 0;
+  }
+
+  cardFront.addEventListener('click', openCard);
+  cardBack.addEventListener('click', closeCard);
+</script>
+
+</body>
+</html>
